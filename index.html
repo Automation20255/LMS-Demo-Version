@@ -1,0 +1,875 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visionary LMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root { --primary: #6366f1; --primary-light: #818cf8; --accent: #10b981; --sidebar-bg: #0f172a; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; overflow: hidden; }
+
+        /* REDESIGNED SIDEBAR STYLES */
+        .sidebar-container {
+            background: var(--sidebar-bg);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 50;
+        }
+
+        .sidebar-link {
+            display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 16px;
+            color: #94a3b8; font-weight: 600; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            cursor: pointer; margin-bottom: 4px; border: 1px solid transparent;
+        }
+        
+        .sidebar-link i { font-size: 1.1rem; width: 24px; text-align: center; }
+
+        .sidebar-link:hover { 
+            background: rgba(255, 255, 255, 0.05); 
+            color: white; 
+            transform: translateX(8px);
+        }
+
+        .sidebar-link.active { 
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%); 
+            color: white; 
+            box-shadow: 0 12px 24px -8px rgba(99, 102, 241, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-section-title {
+            font-size: 10px; font-weight: 800; color: #475569; 
+            text-transform: uppercase; letter-spacing: 2px;
+            margin: 24px 0 12px 20px;
+        }
+
+        /* EXISTING FUNCTIONAL STYLES */
+        .module-view { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .module-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 24px; }
+        .form-input { 
+            width: 100%; background: #f8fafc; border: 2px solid #e2e8f0; padding: 12px 16px; 
+            border-radius: 12px; font-size: 14px; transition: all 0.2s; 
+        }
+        .form-input:focus { border-color: var(--primary); outline: none; background: white; ring: 3px rgba(99, 102, 241, 0.1); }
+        .btn-primary { @apply bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-all active:scale-95 shadow-lg shadow-indigo-200; }
+        .btn-danger { @apply bg-rose-500 text-white px-4 py-2 rounded-lg font-bold hover:bg-rose-600 transition-all; }
+        .custom-table tr { transition: all 0.2s; border-bottom: 1px solid #f1f5f9; }
+        .custom-table tr:hover { background-color: #f8fafc; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        /* BRANDING ANIMATIONS */
+        @keyframes enterprise-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .logo-glow {
+            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.4));
+        }
+        .sidebar-footer {
+            background: rgba(0,0,0,0.2);
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: auto;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .dev-name {
+            background: linear-gradient(90deg, #fff 0%, var(--primary-light) 50%, #fff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: name-shimmer 3s linear infinite;
+        }
+        @keyframes name-shimmer { to { background-position: 200% center; } }
+    </style>
+</head>
+<body class="h-screen flex">
+
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md rounded-[48px] p-12 text-center shadow-2xl animate-fadeIn">
+            <div class="bg-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-8 rotate-3 shadow-xl">
+                <i class="fas fa-university text-white text-4xl"></i>
+            </div>
+            <h1 class="text-4xl font-black mb-2 tracking-tight">Visionary<span class="text-indigo-600">LMS</span></h1>
+            <p class="text-slate-400 text-sm mb-10 font-medium">Enterprise Library Resource Planning</p>
+            <div class="space-y-4">
+                <div id="admin-login-form" class="space-y-4">
+                    <input type="text" id="admin-username" placeholder="Username" class="form-input" value="Superuser" readonly>
+                    <input type="password" id="admin-password" placeholder="Enter Password" class="form-input">
+                    <button onclick="validateAdminLogin()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-indigo-600 transition-all flex items-center justify-center gap-3">
+                        <i class="fas fa-user-shield"></i> Login
+                    </button>
+                </div>
+                <button onclick="login('user')" class="w-full bg-indigo-50 text-indigo-700 py-4 rounded-2xl font-bold hover:bg-indigo-100 transition-all flex items-center justify-center gap-3">
+                    <i class="fas fa-search"></i> Student OPAC Access
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="librarian-app" class="hidden w-full h-full flex overflow-hidden">
+        <aside class="w-80 sidebar-container flex flex-col p-6">
+            <div class="px-4 py-8 mb-4 flex items-center gap-4">
+                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg logo-glow animate-[enterprise-float_3s_ease-in-out_infinite]">
+                    <i class="fas fa-rocket text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black text-white tracking-tighter">Visionary<span class="text-indigo-500">LMS</span></h1>
+                    <span class="text-[9px] font-bold text-slate-500 uppercase tracking-[3px]">Enterprise v3.0</span>
+                </div>
+            </div>
+            
+            <nav class="flex-1 space-y-1 overflow-y-auto custom-scrollbar px-2">
+                <p class="nav-section-title">Core Management</p>
+                <a onclick="showModule('admin-dash')" id="nav-admin-dash" class="sidebar-link active"><i class="fas fa-grid-2"></i> Dashboard</a>
+                <a onclick="showModule('admin-catalog')" id="nav-admin-catalog" class="sidebar-link"><i class="fas fa-book-open"></i> Cataloging</a>
+                <a onclick="showModule('admin-members')" id="nav-admin-members" class="sidebar-link"><i class="fas fa-users-viewfinder"></i> Members</a>
+                <a onclick="showModule('admin-eres')" id="nav-admin-eres" class="sidebar-link"><i class="fas fa-cloud-arrow-up"></i> E-Resources</a>
+                <a onclick="showModule('admin-circ')" id="nav-admin-circ" class="sidebar-link"><i class="fas fa-repeat"></i> Circulation</a>
+                <a onclick="showModule('admin-trans')" id="nav-admin-trans" class="sidebar-link"><i class="fas fa-list-check"></i> Transactions</a>
+                
+                <p class="nav-section-title">Financial & Ops</p>
+                <a onclick="showModule('admin-acq')" id="nav-admin-acq" class="sidebar-link"><i class="fas fa-cart-shopping"></i> Acquisitions</a>
+                <a onclick="showModule('admin-fines')" id="nav-admin-fines" class="sidebar-link"><i class="fas fa-file-invoice-dollar"></i> Fine Control</a>
+                <a onclick="showModule('admin-reports')" id="nav-admin-reports" class="sidebar-link"><i class="fas fa-chart-pie"></i> Live Reports</a>
+
+                <div class="pt-6 mt-6 border-t border-slate-800">
+                    <button onclick="logout()" class="w-full sidebar-link text-rose-400 hover:bg-rose-500/10">
+                        <i class="fas fa-power-off"></i> Terminate Session
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 border border-indigo-500/30">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-black text-slate-500 uppercase tracking-widest">Architect</span>
+                        <span class="text-sm font-bold dev-name">Dr. Dhaval Patel</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col bg-[#f8fafc] overflow-hidden">
+            <header class="h-24 bg-white/80 backdrop-blur-md border-b border-slate-200 px-10 flex items-center justify-between">
+                <div>
+                    <h2 id="header-title" class="text-2xl font-black text-slate-800 tracking-tight">System Overview</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest" id="date-display"></p>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <p class="text-sm font-black text-slate-800">Admin Terminal</p>
+                        <p class="text-[10px] font-bold text-emerald-500">SYSTEM ONLINE</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-lg">
+                        <i class="fas fa-terminal"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-10" id="admin-viewport">
+                <div id="mod-admin-dash" class="module-view active">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                        <div class="glass-card p-8 shadow-sm">
+                            <i class="fas fa-book text-indigo-500 mb-4 text-xl"></i>
+                            <p class="text-xs font-black text-slate-400 uppercase">Total Volume</p>
+                            <h3 id="stat-books" class="text-4xl font-black mt-1">0</h3>
+                        </div>
+                        <div class="glass-card p-8 shadow-sm border-l-4 border-l-indigo-500">
+                            <i class="fas fa-door-open text-indigo-500 mb-4 text-xl"></i>
+                            <p class="text-xs font-black text-slate-400 uppercase">Active Loans</p>
+                            <h3 id="stat-loans" class="text-4xl font-black mt-1">0</h3>
+                        </div>
+                        <div class="glass-card p-8 shadow-sm">
+                            <i class="fas fa-wallet text-emerald-500 mb-4 text-xl"></i>
+                            <p class="text-xs font-black text-slate-400 uppercase">Investments</p>
+                            <h3 id="stat-acq" class="text-4xl font-black mt-1 text-emerald-600">₹0</h3>
+                        </div>
+                        <div class="glass-card p-8 shadow-sm">
+                            <i class="fas fa-exclamation-triangle text-rose-500 mb-4 text-xl"></i>
+                            <p class="text-xs font-black text-slate-400 uppercase">Outstanding</p>
+                            <h3 id="stat-fines" class="text-4xl font-black mt-1 text-rose-600">₹0</h3>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass-card p-8">
+                            <h4 class="font-black text-sm uppercase tracking-widest mb-6">Circulation Analytics</h4>
+                            <canvas id="mainChart" height="180"></canvas>
+                        </div>
+                        <div class="glass-card p-8">
+                            <h4 class="font-black text-sm uppercase tracking-widest mb-6">Inventory by Genre</h4>
+                            <canvas id="pieChart" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mod-admin-catalog" class="module-view">
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="relative w-1/3">
+                            <i class="fas fa-search absolute left-4 top-4 text-slate-400"></i>
+                            <input type="text" onkeyup="filterTable(this.value, 'cat-list')" placeholder="Search catalog..." class="form-input pl-12">
+                        </div>
+                        <button onclick="openBookModal()" class="btn-primary flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Add New Resource
+                        </button>
+                    </div>
+                    <div class="glass-card overflow-hidden">
+                        <table class="w-full text-left custom-table">
+                            <thead class="bg-slate-50/50">
+                                <tr>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Acc No</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Asset Details</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Classification</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Status</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400 text-right">Operations</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cat-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mod-admin-members" class="module-view">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-black">Member Registry</h3>
+                        <button onclick="openModal('modal-member')" class="btn-primary"><i class="fas fa-user-plus mr-2"></i> Enroll Member</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="member-grid"></div>
+                </div>
+
+                <div id="mod-admin-trans" class="module-view">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-black text-slate-800">Circulation History Registry</h3>
+                        <div class="relative w-1/3">
+                            <i class="fas fa-filter absolute left-4 top-4 text-slate-400"></i>
+                            <input type="text" onkeyup="filterTable(this.value, 'trans-list')" placeholder="Filter records..." class="form-input pl-12">
+                        </div>
+                    </div>
+                    <div class="glass-card overflow-hidden">
+                        <table class="w-full text-left custom-table">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Trans ID</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Member ID</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Acc No</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Issue Date</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Due Date</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trans-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mod-admin-circ" class="module-view">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="glass-card p-10">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600"><i class="fas fa-sign-out-alt"></i></div>
+                <h3 class="font-black text-xl">Issue Resource</h3>
+            </div>
+            <div class="space-y-5">
+                <div class="relative">
+                    <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block">Search Member</label>
+                    <input type="text" id="issue-mid" onkeyup="searchCircData(this.value, 'member')" class="form-input" placeholder="Search Name or ID...">
+                    <div id="res-mem" class="absolute z-10 w-full bg-white shadow-xl rounded-xl border border-slate-100 hidden max-h-40 overflow-y-auto"></div>
+                </div>
+                <div class="relative">
+                    <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block">Search Asset</label>
+                    <input type="text" id="issue-acc" onkeyup="searchCircData(this.value, 'book')" class="form-input" placeholder="Search Title or Acc No...">
+                    <div id="res-book" class="absolute z-10 w-full bg-white shadow-xl rounded-xl border border-slate-100 hidden max-h-40 overflow-y-auto"></div>
+                </div>
+                <button onclick="doIssue()" class="w-full btn-primary h-16 text-lg mt-4">VALIDATE & ISSUE</button>
+            </div>
+        </div>
+
+        <div class="glass-card p-10 border-dashed border-2 border-slate-200">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white"><i class="fas fa-sign-in-alt"></i></div>
+                <h3 class="font-black text-xl">Returns Processing</h3>
+            </div>
+            <div class="space-y-5 relative">
+                <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block">Search Active Loans</label>
+                <input id="return-acc" type="text" onkeyup="searchCircData(this.value, 'return')" class="form-input" placeholder="Search by Acc No, Title, or Member...">
+                <div id="res-return" class="absolute z-10 w-full bg-white shadow-xl rounded-xl border border-slate-100 hidden max-h-40 overflow-y-auto"></div>
+                <button onclick="doReturn()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black hover:bg-slate-800 transition-all mt-4">PROCESS RETURN</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <div id="mod-admin-eres" class="module-view">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-black">Digital Resource Directory</h3>
+                        <button onclick="openEresModal()" class="btn-primary"><i class="fas fa-plus mr-2"></i> Add E-Resource</button>
+                    </div>
+                    <div class="glass-card overflow-hidden">
+                        <table class="w-full text-left custom-table">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-5 text-xs font-black uppercase text-slate-400">Resource Name</th>
+                                    <th class="p-5 text-xs font-black uppercase text-slate-400">Type</th>
+                                    <th class="p-5 text-xs font-black uppercase text-slate-400">Access Link</th>
+                                    <th class="p-5 text-xs font-black uppercase text-slate-400 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-eres-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mod-admin-reports" class="module-view">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                        <button onclick="previewReport('inventory')" class="glass-card p-6 text-left hover:border-indigo-500 transition-all group">
+                            <i class="fas fa-boxes text-indigo-500 mb-4 text-2xl group-hover:scale-110 transition-transform"></i>
+                            <h4 class="font-bold">Inventory Audit</h4>
+                            <p class="text-xs text-slate-400 mt-1">Full stock availability report</p>
+                        </button>
+                        <button onclick="previewReport('dues')" class="glass-card p-6 text-left hover:border-rose-500 transition-all group">
+                            <i class="fas fa-clock text-rose-500 mb-4 text-2xl group-hover:scale-110 transition-transform"></i>
+                            <h4 class="font-bold">Overdue Ledger</h4>
+                            <p class="text-xs text-slate-400 mt-1">Pending returns and fines</p>
+                        </button>
+                        <button onclick="previewReport('acq')" class="glass-card p-6 text-left hover:border-emerald-500 transition-all group">
+                            <i class="fas fa-chart-line text-emerald-500 mb-4 text-2xl group-hover:scale-110 transition-transform"></i>
+                            <h4 class="font-bold">Acquisition Summary</h4>
+                            <p class="text-xs text-slate-400 mt-1">Financial procurement history</p>
+                        </button>
+                    </div>
+                    <div id="report-preview-area" class="glass-card p-8 hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 id="report-title" class="text-lg font-black uppercase tracking-tighter">Report Preview</h3>
+                            <button onclick="printReport()" class="text-indigo-600 font-bold text-xs uppercase"><i class="fas fa-print mr-2"></i> Export to PDF</button>
+                        </div>
+                        <div id="report-content" class="overflow-x-auto text-sm"></div>
+                    </div>
+                </div>
+
+                <div id="mod-admin-acq" class="module-view">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-black">Procurement History</h3>
+                        <button onclick="openModal('modal-acq')" class="btn-primary"><i class="fas fa-plus mr-2"></i> Log New Purchase</button>
+                    </div>
+                    <div class="glass-card overflow-hidden">
+                        <table class="w-full text-left custom-table">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Purchase Date</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Vendor</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Details</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400">Amount</th>
+                                    <th class="p-5 text-[10px] font-black uppercase text-slate-400 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="acq-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="mod-admin-fines" class="module-view">
+                    <div class="glass-card p-8">
+                        <h3 class="font-black text-xl mb-8 flex items-center gap-3">
+                            <i class="fas fa-hand-holding-usd text-rose-500"></i> Outstanding Revenue
+                        </h3>
+                        <div class="overflow-hidden rounded-2xl border border-slate-100">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th class="p-5 text-xs font-black uppercase text-slate-400">Member</th>
+                                        <th class="p-5 text-xs font-black uppercase text-slate-400">Total Dues</th>
+                                        <th class="p-5 text-xs font-black uppercase text-slate-400 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fine-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="user-app" class="hidden w-full h-full flex flex-col bg-[#fdfdfd] overflow-hidden">
+        <header class="h-24 bg-white border-b border-slate-100 px-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-indigo-600 p-3 rounded-2xl text-white shadow-lg shadow-indigo-100"><i class="fas fa-book-reader"></i></div>
+                <span class="text-2xl font-black tracking-tighter">Visionary<span class="text-indigo-600">OPAC</span></span>
+            </div>
+            <nav class="flex gap-12">
+                <button onclick="toggleUserView('search')" id="u-nav-search" class="text-sm font-bold text-indigo-600 border-b-4 border-indigo-600 h-24">Digital Catalog</button>
+                <button onclick="toggleUserView('eres')" id="u-nav-eres" class="text-sm font-bold text-slate-400 h-24">E-Resources</button>
+            </nav>
+            <button onclick="logout()" class="text-xs font-black text-slate-400 hover:text-rose-500 uppercase tracking-widest transition-colors">Exit Portal</button>
+        </header>
+        <div class="flex-1 overflow-y-auto p-16" id="user-content">
+            <div id="u-view-search" class="u-view">
+                <div class="max-w-4xl mx-auto mb-16 text-center">
+                    <h2 class="text-5xl font-black text-slate-900 mb-6 tracking-tight">Discover Your Next Read.</h2>
+                    <div class="relative shadow-2xl rounded-[32px] overflow-hidden bg-white border-8 border-indigo-50/50">
+                        <input type="text" onkeyup="searchOPAC(this.value)" class="w-full py-8 pl-16 pr-8 text-xl font-medium border-none outline-none" placeholder="Search by title, author, or subject...">
+                        <i class="fas fa-search absolute left-7 top-9 text-indigo-400 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="opac-grid"></div>
+            </div>
+            <div id="u-view-eres" class="u-view hidden">
+                <h2 class="text-3xl font-black mb-10 text-slate-900">Institutional Subscriptions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8" id="eres-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-book" class="fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-[40px] p-12 shadow-2xl animate-fadeIn">
+            <div class="flex justify-between items-start mb-8">
+                <div><h3 class="text-3xl font-black mb-1" id="book-modal-title">New Resource</h3><p class="text-slate-400 text-sm font-medium">Add or edit asset in the master catalog</p></div>
+                <button onclick="closeModal('modal-book')" class="text-slate-300 hover:text-slate-900"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            <form id="book-form" class="grid grid-cols-2 gap-6">
+                <input type="hidden" name="id">
+                <div class="col-span-1"><label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Accession No</label><input type="text" name="acc" required class="form-input" placeholder="A101"></div>
+                <div class="col-span-1"><label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Genre / Category</label><input type="text" name="cat" required class="form-input" placeholder="Science"></div>
+                <div class="col-span-2"><label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Publication Title</label><input type="text" name="title" required class="form-input" placeholder="Enter Full Title"></div>
+                <div class="col-span-1"><label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Lead Author</label><input type="text" name="author" required class="form-input" placeholder="Author Name"></div>
+                <div class="col-span-1"><label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Publisher</label><input type="text" name="pub" class="form-input" placeholder="e.g. Pearson"></div>
+                <div class="col-span-2 flex justify-end gap-4 mt-8">
+                    <button type="button" onclick="closeModal('modal-book')" class="px-8 py-3 text-slate-400 font-bold hover:text-slate-600 transition-all">Cancel</button>
+                    <button type="submit" class="btn-primary px-10">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-member" class="fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+        <div class="bg-white w-full max-w-lg rounded-[40px] p-12 animate-fadeIn">
+            <h3 class="text-3xl font-black mb-6">Enrollment</h3>
+            <form id="member-form" class="space-y-6">
+                <input type="hidden" name="old_uid">
+                <input type="text" name="uid" placeholder="Member ID (e.g., U1001)" required class="form-input">
+                <input type="text" name="name" placeholder="Full Legal Name" required class="form-input">
+                <input type="text" name="dept" placeholder="Department / Academic Year" required class="form-input">
+                <div class="flex justify-end gap-3 mt-8">
+                    <button type="button" onclick="closeModal('modal-member')" class="px-6 py-2 text-slate-400 font-bold">Discard</button>
+                    <button type="submit" class="btn-primary">Register Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-eres" class="fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+        <div class="bg-white w-full max-w-lg rounded-[40px] p-12 animate-fadeIn">
+            <h3 class="text-3xl font-black mb-6" id="eres-modal-title">E-Resource</h3>
+            <form id="eres-form" class="space-y-6">
+                <input type="hidden" name="id">
+                <input type="text" name="title" placeholder="Resource Title (e.g., JSTOR)" required class="form-input">
+                <select name="type" required class="form-input">
+                    <option value="Journal">Journal</option><option value="Database">Database</option><option value="E-Books">E-Books</option><option value="Humanities">Humanities</option>
+                </select>
+                <input type="text" name="link" placeholder="URL Link" required class="form-input">
+                <input type="text" name="icon" placeholder="FontAwesome Icon (e.g., fas fa-book)" required class="form-input">
+                <div class="flex justify-end gap-3 mt-8">
+                    <button type="button" onclick="closeModal('modal-eres')" class="px-6 py-2 text-slate-400 font-bold">Cancel</button>
+                    <button type="submit" class="btn-primary">Save E-Resource</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-acq" class="fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-6 hidden">
+        <div class="bg-white w-full max-w-lg rounded-[40px] p-12 animate-fadeIn">
+            <h3 class="text-3xl font-black mb-6">Log Purchase</h3>
+            <form id="acq-form" class="space-y-6">
+                <input type="text" name="vendor" placeholder="Vendor / Supplier Name" required class="form-input">
+                <input type="text" name="items" placeholder="Items Purchased (Description)" required class="form-input">
+                <input type="number" name="amount" placeholder="Total Transaction Value (₹)" required class="form-input">
+                <div class="flex justify-end gap-3 mt-8">
+                    <button type="button" onclick="closeModal('modal-acq')" class="px-6 py-2 text-slate-400 font-bold">Cancel</button>
+                    <button type="submit" class="btn-primary">Commit Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- CORE DATA SYSTEM ---
+        let storage = {
+            books: JSON.parse(localStorage.getItem('n3_books')) || [],
+            members: JSON.parse(localStorage.getItem('n3_members')) || [],
+            acquisitions: JSON.parse(localStorage.getItem('n3_acq')) || [],
+            transactions: JSON.parse(localStorage.getItem('n3_trans')) || [],
+            eres: JSON.parse(localStorage.getItem('n3_eres')) || []
+        };
+
+        const sync = () => {
+            localStorage.setItem('n3_books', JSON.stringify(storage.books));
+            localStorage.setItem('n3_members', JSON.stringify(storage.members));
+            localStorage.setItem('n3_acq', JSON.stringify(storage.acquisitions));
+            localStorage.setItem('n3_trans', JSON.stringify(storage.transactions));
+            localStorage.setItem('n3_eres', JSON.stringify(storage.eres));
+            refresh();
+        };
+
+        // --- AUTH & NAVIGATION ---
+        function login(role) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById(role === 'librarian' ? 'librarian-app' : 'user-app').classList.remove('hidden');
+            if(role === 'librarian') refresh(); else toggleUserView('search');
+        }
+        function logout() { location.reload(); }
+
+        function showModule(id) {
+            document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('mod-' + id).classList.add('active');
+            document.getElementById('nav-' + id).classList.add('active');
+            document.getElementById('header-title').innerText = document.getElementById('nav-' + id).innerText.trim();
+            document.getElementById('report-preview-area').classList.add('hidden');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- BOOK CRUD ---
+        function openBookModal(id = null) {
+            const form = document.getElementById('book-form');
+            form.reset(); form.id.value = "";
+            document.getElementById('book-modal-title').innerText = "Add New Resource";
+            if(id) {
+                const b = storage.books.find(x => x.id == id);
+                form.id.value = b.id; form.acc.value = b.acc; form.cat.value = b.cat; form.title.value = b.title; form.author.value = b.author; form.pub.value = b.pub;
+                document.getElementById('book-modal-title').innerText = "Edit Resource";
+            }
+            openModal('modal-book');
+        }
+
+        document.getElementById('book-form').onsubmit = (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            if(data.id) {
+                const idx = storage.books.findIndex(b => b.id == data.id);
+                storage.books[idx] = { ...storage.books[idx], ...data };
+            } else {
+                storage.books.push({ ...data, id: Date.now(), status: 'Available' });
+            }
+            sync(); closeModal('modal-book');
+        };
+
+        function deleteBook(id) { if(confirm("Permanently remove?")) { storage.books = storage.books.filter(b => b.id != id); sync(); } }
+
+        // --- E-RESOURCE CRUD ---
+        function openEresModal(id = null) {
+            const form = document.getElementById('eres-form');
+            form.reset(); form.id.value = "";
+            document.getElementById('eres-modal-title').innerText = "Add E-Resource";
+            if(id) {
+                const e = storage.eres.find(x => x.id == id);
+                form.id.value = e.id; form.title.value = e.title; form.type.value = e.type; form.link.value = e.link; form.icon.value = e.icon;
+                document.getElementById('eres-modal-title').innerText = "Edit E-Resource";
+            }
+            openModal('modal-eres');
+        }
+
+        document.getElementById('eres-form').onsubmit = (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            if(data.id) {
+                const idx = storage.eres.findIndex(er => er.id == data.id);
+                storage.eres[idx] = { ...data, id: Number(data.id) };
+            } else {
+                storage.eres.push({ ...data, id: Date.now() });
+            }
+            sync(); closeModal('modal-eres');
+        };
+
+        function deleteEres(id) { if(confirm("Delete e-resource?")) { storage.eres = storage.eres.filter(e => e.id != id); sync(); } }
+
+        // --- MEMBER CRUD ---
+        document.getElementById('member-form').onsubmit = (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            if(data.old_uid) {
+                const idx = storage.members.findIndex(m => m.uid == data.old_uid);
+                storage.members[idx] = { ...storage.members[idx], uid: data.uid, name: data.name, dept: data.dept };
+            } else {
+                storage.members.push({ uid: data.uid, name: data.name, dept: data.dept, fines: 0 });
+            }
+            sync(); closeModal('modal-member');
+        };
+
+        function editMember(uid) {
+            const m = storage.members.find(x => x.uid == uid);
+            const f = document.getElementById('member-form');
+            f.uid.value = m.uid; f.old_uid.value = m.uid; f.name.value = m.name; f.dept.value = m.dept;
+            openModal('modal-member');
+        }
+
+        function deleteMember(uid) { if(confirm("Revoke membership?")) { storage.members = storage.members.filter(m => m.uid != uid); sync(); } }
+
+        // --- ACQUISITION CRUD ---
+        document.getElementById('acq-form').onsubmit = (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            storage.acquisitions.push({ ...data, id: Date.now(), date: new Date().toISOString().split('T')[0] });
+            sync(); closeModal('modal-acq');
+        };
+
+        function deleteAcq(id) { if(confirm("Delete record?")) { storage.acquisitions = storage.acquisitions.filter(a => a.id != id); sync(); } }
+
+        // --- CIRCULATION LOGIC ---
+        function doIssue() {
+            const mid = document.getElementById('issue-mid').value;
+            const acc = document.getElementById('issue-acc').value;
+            const book = storage.books.find(b => b.acc == acc);
+            const mem = storage.members.find(m => m.uid == mid);
+
+            if(!book || book.status != 'Available') return alert("Resource Unavailable");
+            if(!mem) return alert("Invalid Member ID");
+
+            const due = new Date(); due.setDate(due.getDate() + 14);
+            storage.transactions.push({
+                id: 'T' + Date.now(), acc, mid, date: new Date().toISOString().split('T')[0],
+                due: due.toISOString().split('T')[0], status: 'Issued'
+            });
+            book.status = 'Issued';
+            sync();
+            alert(`SUCCESS: Issued to ${mem.name}`);
+            document.getElementById('issue-mid').value = ""; document.getElementById('issue-acc').value = "";
+        }
+
+        function doReturn() {
+            const acc = document.getElementById('return-acc').value;
+            const trans = storage.transactions.find(t => t.acc == acc && t.status == 'Issued');
+            if(!trans) return alert("No active loan records found.");
+
+            storage.books.find(b => b.acc == acc).status = 'Available';
+            trans.status = 'Returned';
+            sync();
+            alert("Return processed successfully.");
+            document.getElementById('return-acc').value = "";
+        }
+
+        function clearFine(uid) { if(confirm("Collect fine?")) { storage.members.find(m => m.uid == uid).fines = 0; sync(); } }
+
+        // --- REFRESH INTERFACE ---
+        function refresh() {
+            document.getElementById('stat-books').innerText = storage.books.length;
+            document.getElementById('stat-loans').innerText = storage.transactions.filter(t => t.status == 'Issued').length;
+            document.getElementById('stat-acq').innerText = '₹' + storage.acquisitions.reduce((a, b) => a + Number(b.amount), 0).toLocaleString();
+            document.getElementById('stat-fines').innerText = '₹' + storage.members.reduce((a, b) => a + b.fines, 0).toLocaleString();
+
+            document.getElementById('cat-list').innerHTML = storage.books.map(b => `
+                <tr>
+                    <td class="p-5 font-bold text-indigo-600">${b.acc}</td>
+                    <td class="p-5">
+                        <div class="font-bold text-slate-800">${b.title}</div>
+                        <div class="text-[10px] text-slate-400 font-black uppercase tracking-wider">${b.author}</div>
+                    </td>
+                    <td class="p-5 text-xs font-bold text-slate-500">${b.cat}</td>
+                    <td class="p-5"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase ${b.status == 'Available' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}">${b.status}</span></td>
+                    <td class="p-5 text-right space-x-2">
+                        <button onclick="openBookModal(${b.id})" class="text-slate-300 hover:text-indigo-600"><i class="fas fa-pen-nib"></i></button>
+                        <button onclick="deleteBook(${b.id})" class="text-slate-300 hover:text-rose-500"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>`).join('');
+
+            document.getElementById('trans-list').innerHTML = storage.transactions.slice().reverse().map(t => `
+                <tr>
+                    <td class="p-5 font-bold text-xs">${t.id}</td>
+                    <td class="p-5 text-sm">${t.mid}</td>
+                    <td class="p-5 text-sm">${t.acc}</td>
+                    <td class="p-5 text-xs">${t.date}</td>
+                    <td class="p-5 text-xs">${t.due}</td>
+                    <td class="p-5"><span class="px-2 py-1 rounded text-[9px] font-bold ${t.status == 'Issued' ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-500'}">${t.status}</span></td>
+                </tr>`).join('');
+
+            document.getElementById('admin-eres-list').innerHTML = storage.eres.map(er => `
+                <tr>
+                    <td class="p-5 font-bold">${er.title}</td>
+                    <td class="p-5 text-xs">${er.type}</td>
+                    <td class="p-5 text-indigo-600 text-xs truncate max-w-xs">${er.link}</td>
+                    <td class="p-5 text-right space-x-2">
+                        <button onclick="openEresModal(${er.id})" class="text-slate-300 hover:text-indigo-600"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteEres(${er.id})" class="text-slate-300 hover:text-rose-500"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`).join('');
+
+            document.getElementById('member-grid').innerHTML = storage.members.map(m => `
+                <div class="glass-card p-6 border-l-4 ${m.fines > 0 ? 'border-l-rose-400' : 'border-l-emerald-400'}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-bold">${m.name[0]}</div>
+                        <div class="flex gap-2">
+                            <button onclick="editMember('${m.uid}')" class="text-slate-300 hover:text-indigo-500"><i class="fas fa-edit text-xs"></i></button>
+                            <button onclick="deleteMember('${m.uid}')" class="text-slate-300 hover:text-rose-500"><i class="fas fa-trash-alt text-xs"></i></button>
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-slate-800">${m.name}</h4>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[2px] mb-4">${m.dept} | ${m.uid}</p>
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-50">
+                        <span class="text-sm font-black ${m.fines > 0 ? 'text-rose-600' : 'text-emerald-500'}">₹${m.fines}</span>
+                        ${m.fines > 0 ? `<button onclick="clearFine('${m.uid}')" class="text-[9px] font-black uppercase bg-slate-100 px-3 py-1 rounded-lg">Pay Fine</button>` : ''}
+                    </div>
+                </div>`).join('');
+
+            document.getElementById('acq-list').innerHTML = storage.acquisitions.map(a => `
+                <tr>
+                    <td class="p-5 text-xs font-bold text-slate-400">${a.date}</td>
+                    <td class="p-5 font-bold text-slate-800">${a.vendor}</td>
+                    <td class="p-5 text-xs font-medium text-slate-500">${a.items}</td>
+                    <td class="p-5 font-black text-emerald-600">₹${Number(a.amount).toLocaleString()}</td>
+                    <td class="p-5 text-right"><button onclick="deleteAcq(${a.id})" class="text-slate-300 hover:text-rose-500"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('');
+
+            document.getElementById('fine-list').innerHTML = storage.members.filter(m => m.fines > 0).map(m => `
+                <tr>
+                    <td class="p-5 font-bold">${m.name} <span class="text-[10px] text-slate-300 ml-2">(${m.uid})</span></td>
+                    <td class="p-5 font-black text-rose-500">₹${m.fines}</td>
+                    <td class="p-5 text-right"><button onclick="clearFine('${m.uid}')" class="bg-indigo-600 text-white text-[10px] font-black px-4 py-2 rounded-lg">COLLECT</button></td>
+                </tr>`).join('');
+
+            updateCharts();
+        }
+
+        // --- REMAINING UTILS ---
+        function toggleUserView(v) {
+            document.querySelectorAll('.u-view').forEach(x => x.classList.add('hidden'));
+            document.querySelectorAll('#user-app nav button').forEach(b => { b.classList.remove('text-indigo-600', 'border-indigo-600'); b.classList.add('text-slate-400'); });
+            document.getElementById('u-view-' + v).classList.remove('hidden');
+            document.getElementById('u-nav-' + v).classList.add('text-indigo-600', 'border-indigo-600');
+            if(v === 'search') searchOPAC(''); else renderEres();
+        }
+
+        function searchOPAC(q) {
+            const filtered = storage.books.filter(b => b.title.toLowerCase().includes(q.toLowerCase()) || b.author.toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('opac-grid').innerHTML = filtered.map(b => `
+                <div class="glass-card p-8 hover:border-indigo-500 transition-all shadow-xl">
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="bg-indigo-50 text-indigo-600 text-[10px] font-black px-3 py-1.5 rounded-xl uppercase">${b.cat}</span>
+                        <div class="flex items-center gap-1.5"><div class="w-2 h-2 rounded-full ${b.status == 'Available' ? 'bg-emerald-500' : 'bg-rose-400'} animate-pulse"></div><span class="text-[10px] font-black uppercase text-slate-400">${b.status}</span></div>
+                    </div>
+                    <h3 class="font-black text-xl mb-2 text-slate-900">${b.title}</h3>
+                    <p class="text-sm text-indigo-500 font-bold mb-6 italic">${b.author}</p>
+                    <div class="flex justify-between items-center text-[10px] font-black text-slate-300 uppercase"><span>ACC: ${b.acc}</span><span>${b.pub}</span></div>
+                </div>`).join('');
+        }
+
+        function renderEres() {
+            document.getElementById('eres-grid').innerHTML = storage.eres.map(e => `
+                <div onclick="window.open('${e.link}', '_blank')" class="glass-card p-8 text-center hover:bg-indigo-600 hover:text-white transition-all cursor-pointer group">
+                    <div class="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-3xl text-indigo-600 group-hover:bg-white/20 group-hover:text-white"><i class="${e.icon}"></i></div>
+                    <h4 class="font-black text-lg mb-1">${e.title}</h4>
+                    <p class="text-[10px] font-black uppercase tracking-widest opacity-60">${e.type}</p>
+                </div>`).join('');
+        }
+
+        let c1, c2;
+        function updateCharts() {
+            const ctx1 = document.getElementById('mainChart').getContext('2d');
+            const ctx2 = document.getElementById('pieChart').getContext('2d');
+            if(c1) c1.destroy(); if(c2) c2.destroy();
+            c1 = new Chart(ctx1, { type: 'line', data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], datasets: [{ label: 'Circulation', data: [45, 59, 80, 81, 56, 95], borderColor: '#6366f1', tension: 0.4, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.05)' }] }, options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } } });
+            const cats = [...new Set(storage.books.map(b => b.cat))];
+            c2 = new Chart(ctx2, { type: 'doughnut', data: { labels: cats, datasets: [{ data: cats.map(c => storage.books.filter(b => b.cat == c).length), backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#fb7185', '#94a3b8'] }] }, options: { cutout: '85%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } } } });
+        }
+
+        function filterTable(q, id) {
+            const rows = document.getElementById(id).getElementsByTagName('tr');
+            for (let r of rows) { r.style.display = r.innerText.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }
+        }
+
+        function validateAdminLogin() {
+            const pwd = document.getElementById('admin-password').value;
+            if(pwd === "su") { login('librarian'); } else { alert("Incorrect password!"); }
+        }
+
+        document.getElementById('date-display').innerText = new Date().toDateString();
+        window.onload = refresh;
+		
+        function previewReport(type) {
+            const area = document.getElementById('report-preview-area');
+            const title = document.getElementById('report-title');
+            const content = document.getElementById('report-content');
+            area.classList.remove('hidden');
+            let html = `<table class="w-full text-left custom-table"><thead class="bg-slate-50"><tr>`;
+            if(type === 'inventory') {
+                title.innerText = "Complete Inventory Audit - " + new Date().toLocaleDateString();
+                html += `<th class="p-4 text-[10px] font-black uppercase text-slate-400">Acc No</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Title</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Status</th></tr></thead><tbody>`;
+                storage.books.forEach(b => { html += `<tr class="border-b"><td class="p-4 font-bold">${b.acc}</td><td class="p-4">${b.title}</td><td class="p-4"><span class="text-xs font-bold">${b.status}</span></td></tr>`; });
+            } 
+            else if(type === 'dues') {
+                title.innerText = "Overdue Ledger & Fine Report";
+                html += `<th class="p-4 text-[10px] font-black uppercase text-slate-400">Member Name</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Member ID</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Amount Due</th></tr></thead><tbody>`;
+                const defaulters = storage.members.filter(m => m.fines > 0);
+                if(defaulters.length === 0) { html += `<tr><td colspan="3" class="p-10 text-center text-slate-400">No outstanding fines found.</td></tr>`; } 
+                else { defaulters.forEach(m => { html += `<tr class="border-b"><td class="p-4 font-bold">${m.name}</td><td class="p-4">${m.uid}</td><td class="p-4 text-rose-600 font-black">₹${m.fines}</td></tr>`; }); }
+            } 
+            else if(type === 'acq') {
+                title.innerText = "Acquisition & Expenditure Summary";
+                html += `<th class="p-4 text-[10px] font-black uppercase text-slate-400">Date</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Vendor</th><th class="p-4 text-[10px] font-black uppercase text-slate-400">Amount</th></tr></thead><tbody>`;
+                storage.acquisitions.forEach(a => { html += `<tr class="border-b"><td class="p-4">${a.date}</td><td class="p-4 font-bold">${a.vendor}</td><td class="p-4 text-emerald-600 font-black">₹${a.amount}</td></tr>`; });
+            }
+            html += `</tbody></table>`;
+            content.innerHTML = html;
+            area.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function printReport() {
+            const reportContent = document.getElementById('report-preview-area').innerHTML;
+            const originalContent = document.body.innerHTML;
+            document.body.innerHTML = `<div style="padding: 50px; font-family: sans-serif;"><h1 style="text-align: center; color: #6366f1;">Visionary LMS - Official Report</h1><hr>${reportContent}<p style="margin-top: 50px; font-size: 10px; color: gray;">Generated on: ${new Date().toLocaleString()}</p></div>`;
+            window.print();
+            document.body.innerHTML = originalContent;
+            window.location.reload();
+        }
+		
+		
+		function searchCircData(q, type) {
+    const resMem = document.getElementById('res-mem');
+    const resBook = document.getElementById('res-book');
+    const resRet = document.getElementById('res-return');
+    
+    if (!q) { 
+        resMem.classList.add('hidden'); 
+        resBook.classList.add('hidden'); 
+        resRet.classList.add('hidden');
+        return; 
+    }
+
+    if (type === 'member') {
+        const matches = storage.members.filter(m => m.name.toLowerCase().includes(q.toLowerCase()) || m.uid.toLowerCase().includes(q.toLowerCase()));
+        resMem.innerHTML = matches.map(m => `<div onclick="selectCircVal('issue-mid', '${m.uid}', 'res-mem')" class="p-3 hover:bg-indigo-50 cursor-pointer border-b text-sm"><b>${m.name}</b> (${m.uid})</div>`).join('');
+        resMem.classList.remove('hidden');
+    } 
+    else if (type === 'book') {
+        const matches = storage.books.filter(b => b.status === 'Available' && (b.title.toLowerCase().includes(q.toLowerCase()) || b.acc.toLowerCase().includes(q.toLowerCase())));
+        resBook.innerHTML = matches.map(b => `<div onclick="selectCircVal('issue-acc', '${b.acc}', 'res-book')" class="p-3 hover:bg-indigo-50 cursor-pointer border-b text-sm"><b>${b.title}</b> (${b.acc})</div>`).join('');
+        resBook.classList.remove('hidden');
+    }
+    else if (type === 'return') {
+        const active = storage.transactions.filter(t => t.status === 'Issued');
+        const matches = active.filter(t => {
+            const b = storage.books.find(x => x.acc === t.acc);
+            return t.acc.toLowerCase().includes(q.toLowerCase()) || (b && b.title.toLowerCase().includes(q.toLowerCase()));
+        });
+        resRet.innerHTML = matches.map(t => `<div onclick="selectCircVal('return-acc', '${t.acc}', 'res-return')" class="p-3 hover:bg-indigo-50 cursor-pointer border-b text-sm"><b>${t.acc}</b> - ${storage.books.find(x => x.acc === t.acc)?.title}</div>`).join('');
+        resRet.classList.remove('hidden');
+    }
+}
+
+function selectCircVal(inputID, val, resID) {
+    document.getElementById(inputID).value = val;
+    document.getElementById(resID).classList.add('hidden');
+}
+    </script>
+</body>
+</html>
